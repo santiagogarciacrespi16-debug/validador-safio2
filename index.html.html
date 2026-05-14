@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFIO - Validador de Contraseñas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 50px; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #333; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 4px; text-align: center; font-weight: bold; }
+        .MUY-FUERTE { background-color: #d4edda; color: #155724; }
+        .FUERTE { background-color: #cce5ff; color: #004085; }
+        .MEDIA { background-color: #fff3cd; color: #856404; }
+        .DÉBIL { background-color: #f8d7da; color: #721c24; }
+        .info { font-size: 0.9em; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>SAFIO Validador</h2>
+    <p>Niveles: DÉBIL | MEDIA | FUERTE | MUY FUERTE</p>
+    
+    <input type="password" id="passwordInput" placeholder="Ingrese contraseña a evaluar..." oninput="validarContrasena()">
+    
+    <div id="resultadoBox" class="result" style="display:none;">
+        <span id="nivelTexto"></span> 
+        <br>
+        <small>Puntaje: <span id="puntajeTexto"></span></small>
+    </div>
+
+    <div class="info">
+        * Evalúa longitud, variedad y penaliza secuencias comunes. [cite: 24, 25, 26]
+    </div>
+</div>
+
+<script>
+function validarContrasena() {
+    const contrasena = document.getElementById('passwordInput').value;
+    const resultadoBox = document.getElementById('resultadoBox');
+    const nivelTexto = document.getElementById('nivelTexto');
+    const puntajeTexto = document.getElementById('puntajeTexto');
+
+    if (contrasena === "") {
+        resultadoBox.style.display = "none";
+        return;
+    }
+
+    let puntaje = 0;
+    const simbolos = ":(@#$%'&*()-=_+[]{}|;:,.<>/?/--^"; [cite: 7]
+    
+    // Banderas Booleanas [cite: 17]
+    let tieneMayuscula = /[A-Z]/.test(contrasena);
+    let tieneMinuscula = /[a-z]/.test(contrasena);
+    let tieneNumero = /[0-9]/.test(contrasena);
+    let tieneSimbolo = [...contrasena].some(char => simbolos.includes(char));
+
+    // 1. Puntos por Longitud [cite: 24]
+    const longitud = contrasena.length;
+    if (longitud >= 16) puntaje += 30;
+    else if (longitud >= 12) puntaje += 20;
+    else if (longitud >= 8) puntaje += 10;
+
+    // 2. Puntos por Variedad [cite: 25]
+    if (tieneMayuscula) puntaje += 15;
+    if (tieneMinuscula) puntaje += 15;
+    if (tieneNumero) puntaje += 20;
+    if (tieneSimbolo) puntaje += 20;
+
+    // 3. Penalizaciones por Secuencias [cite: 27]
+    const secuencias = ["123", "234", "345", "qwe", "asd", "abc", "zxc"];
+    secuencias.forEach(s => {
+        if (contrasena.toLowerCase().includes(s)) puntaje -= 15;
+    });
+
+    // 4. Penalización por Caracteres Repetidos (3 iguales seguidos) [cite: 28]
+    for (let i = 0; i < contrasena.length - 2; i++) {
+        if (contrasena[i] === contrasena[i+1] && contrasena[i] === contrasena[i+2]) {
+            puntaje -= 10;
+        }
+    }
+
+    // Clasificación Final [cite: 30, 31, 33, 34]
+    let nivel = "";
+    if (puntaje >= 85) nivel = "MUY FUERTE";
+    else if (puntaje >= 60) nivel = "FUERTE";
+    else if (puntaje >= 30) nivel = "MEDIA";
+    else nivel = "DÉBIL";
+
+    // Mostrar Resultado
+    resultadoBox.style.display = "block";
+    resultadoBox.className = "result " + nivel.replace(" ", "-");
+    nivelTexto.innerText = nivel;
+    puntajeTexto.innerText = puntaje;
+}
+</script>
+
+</body>
+</html>
